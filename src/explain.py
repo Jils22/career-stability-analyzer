@@ -1,36 +1,30 @@
 import json
+import os
 from typing import Any
+
+from src.config import CONFIG
 
 
 def generate_explanation(features: dict[str, Any], category: str, candidate_name: str | None = None) -> tuple[str, str | None]:
     try:
-        import anthropic  # type: ignore
+        import google.generativeai as genai  # type: ignore
     except Exception:
-        anthropic = None
+        genai = None
 
-    if anthropic is None:
+    if genai is None or not CONFIG.GEMINI_API_KEY:
         return _fallback_explanation(features, category, candidate_name), None
 
     try:
-        client = anthropic.Anthropic()
-        payload = {
-            "model": "claude-sonnet-4-6",
-            "max_tokens": 220,
-            "system": "You write concise recruiter-friendly summaries. Return only valid JSON with explanation and flags keys.",
-            "messages": [
-                {
-                    "role": "user",
-                    "content": (
-                        f"Features: {json.dumps(features, sort_keys=True)}\n"
-                        f"Assigned category: {category}\n"
-                        "Write 2-3 sentences explaining the classification. Also include a short flags note about any anomaly worth verifying. "
-                        "Return JSON with keys 'explanation' and 'flags'."
-                    ),
-                }
-            ],
-        }
-        response = client.messages.create(**payload)
-        text = response.content[0].text if getattr(response, "content", None) else ""
+        genai.configure(api_key=CONFIG.GEMINI_API_KEY)
+        model = genai.GenerativeModel("gemini-1.5-flash")
+        prompt = (
+            f"Features: {json.dumps(features, sort_keys=True)}\n"
+            f"Assigned category: {category}\n"
+            "Write 2-3 sentences explaining the classification. Also include a short flags note about any anomaly worth verifying. "
+            "Return JSON with keys 'explanation' and 'flags'."
+        )
+        response = model.generate_content(prompt)
+        text = response.text if getattr(response, "text", None) else ""
         parsed = json.loads(text)
         explanation = parsed.get("explanation") or _fallback_explanation(features, category, candidate_name)
         flags = parsed.get("flags")

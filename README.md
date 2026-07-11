@@ -11,7 +11,7 @@ A Python MVP that processes LinkedIn profile URLs, classifies candidates into ca
   - Immediate/Frequent Switcher
   - Moderate Switcher
   - Slow/Stable Switcher
-- Generates explanation text
+- Generates explanation text with Gemini
 - Exposes results via FastAPI
 
 ## Project structure
@@ -39,7 +39,7 @@ A Python MVP that processes LinkedIn profile URLs, classifies candidates into ca
    ```bash
    copy .env.example .env
    ```
-4. Fill in your real values in `.env` for Apify and Anthropic if you want live scrapes/explanations.
+4. Fill in your real values in `.env` for Apify and Gemini if you want live scrapes/explanations.
 
 ## Run tests
 ```bash
@@ -62,4 +62,4 @@ Then open:
 
 ## Notes
 - The current sample run uses a fallback path when live API credentials are not present.
-- For real LinkedIn scrapes and richer explanations, provide valid Apify and Anthropic credentials.
+- For real LinkedIn scrapes and richer explanations, provide valid Apify and Gemini credentials.
