@@ -7,23 +7,22 @@ from src.config import CONFIG
 
 def generate_explanation(features: dict[str, Any], category: str, candidate_name: str | None = None) -> tuple[str, str | None]:
     try:
-        import google.generativeai as genai  # type: ignore
+        from google import genai as google_genai  # type: ignore
     except Exception:
-        genai = None
+        google_genai = None
 
-    if genai is None or not CONFIG.GEMINI_API_KEY:
+    if google_genai is None or not CONFIG.GOOGLE_API_KEY:
         return _fallback_explanation(features, category, candidate_name), None
 
     try:
-        genai.configure(api_key=CONFIG.GEMINI_API_KEY)
-        model = genai.GenerativeModel("gemini-1.5-flash")
+        client = google_genai.Client(api_key=CONFIG.GOOGLE_API_KEY)
         prompt = (
             f"Features: {json.dumps(features, sort_keys=True)}\n"
             f"Assigned category: {category}\n"
             "Write 2-3 sentences explaining the classification. Also include a short flags note about any anomaly worth verifying. "
             "Return JSON with keys 'explanation' and 'flags'."
         )
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(model=CONFIG.GEMINI_MODEL, contents=prompt)
         text = response.text if getattr(response, "text", None) else ""
         parsed = json.loads(text)
         explanation = parsed.get("explanation") or _fallback_explanation(features, category, candidate_name)

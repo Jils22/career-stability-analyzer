@@ -39,7 +39,7 @@ A Python MVP that processes LinkedIn profile URLs, classifies candidates into ca
    ```bash
    copy .env.example .env
    ```
-4. Fill in your real values in `.env` for Apify and Gemini if you want live scrapes/explanations.
+4. Fill in your real values in `.env` for Apify and Google AI Studio/Gemini if you want live scrapes/explanations.
 
 ## Run tests
 ```bash
@@ -59,6 +59,18 @@ py -3 -m uvicorn src.api:app --reload
 Then open:
 - http://127.0.0.1:8000/candidates
 - http://127.0.0.1:8000/docs
+
+## Deployment
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn src.api:app --host 0.0.0.0 --port $PORT`
+- Required environment variables in Render:
+  - `APIFY_API_TOKEN`
+  - `APIFY_ACTOR_ID`
+  - `GOOGLE_API_KEY`
+  - `GEMINI_MODEL`
+  - `DATABASE_URL`
+  - `BATCH_SIZE`
+  - `MAX_ALLOWED_BATCH_SIZE`
 
 ## Notes
 - The current sample run uses a fallback path when live API credentials are not present.

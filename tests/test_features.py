@@ -1,3 +1,4 @@
+from src.classify import classify
 from src.features import compute_features
 
 
@@ -40,3 +41,21 @@ def test_inferred_end_date_and_year_only_precision_are_handled():
     assert features["num_companies"] == 2
     assert features["avg_tenure_years"] == 1.5
     assert features["median_tenure_years"] == 1.5
+
+
+def test_short_history_with_undated_role_is_not_treated_as_moderate_switcher():
+    features = {"avg_tenure_years": 0.58, "jobs_under_12mo": 0, "num_companies": 2}
+
+    assert classify(features) == "Insufficient History"
+
+
+def test_single_short_job_is_not_treated_as_immediate_switcher():
+    features = {"avg_tenure_years": 0.8, "jobs_under_12mo": 1, "num_companies": 1}
+
+    assert classify(features) == "Moderate Switcher"
+
+
+def test_short_undated_history_is_flagged_as_insufficient_history():
+    features = {"avg_tenure_years": 0.58, "jobs_under_12mo": 1, "num_companies": 2}
+
+    assert classify(features) == "Insufficient History"

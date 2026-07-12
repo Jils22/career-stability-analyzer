@@ -12,7 +12,8 @@ class Config:
     DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./career_stability.db")
     APIFY_API_TOKEN = os.getenv("APIFY_API_TOKEN", "")
     APIFY_ACTOR_ID = os.getenv("APIFY_ACTOR_ID", "")
-    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+    GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite")
 
 
 CONFIG = Config()

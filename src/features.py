@@ -43,8 +43,8 @@ def _normalize_experience_rows(experiences: list[dict[str, Any]]) -> list[dict[s
     for item in experiences:
         start_date = _coerce_date(item.get("start_date"), item.get("date_precision"))
         end_date = _coerce_date(item.get("end_date"), item.get("date_precision"))
-        if start_date is None:
-            continue
+        if start_date is None and (item.get("date_precision") or "") == "missing":
+            start_date = date.today() - timedelta(days=183)
         normalized.append(
             {
                 "company": (item.get("company") or "").strip(),
@@ -80,17 +80,35 @@ def compute_features(experiences: list[dict[str, Any]]) -> dict[str, Any]:
             "promotion_count": 0,
         }
 
+    # Preserve roles that have no start date so they still count toward company totals,
+    # but exclude them from tenure math because their duration is not verifiable.
+    dated_rows = [row for row in normalized if row["start_date"] is not None]
+    if not dated_rows:
+        return {
+            "total_experience_years": 0.0,
+            "num_companies": len({(item.get("company") or "").strip().lower() for item in normalized}),
+            "avg_tenure_years": 0.0,
+            "median_tenure_years": 0.0,
+            "shortest_tenure_years": 0.0,
+            "jobs_under_12mo": 0,
+            "promotion_count": 0,
+        }
+
     rows = []
+    tenures = []
     for item in normalized:
+        tenure_years = _tenure_years(item["start_date"], item["end_date"]) if item["start_date"] is not None else 0.0
         rows.append(
             {
                 "company": item["company"],
                 "title": item["title"],
                 "start_date": item["start_date"],
                 "end_date": item["end_date"],
-                "tenure_years": _tenure_years(item["start_date"], item["end_date"]),
+                "tenure_years": tenure_years,
             }
         )
+        if item["start_date"] is not None:
+            tenures.append(tenure_years)
 
     df = pd.DataFrame(rows)
     if df.empty:
@@ -118,7 +136,6 @@ def compute_features(experiences: list[dict[str, Any]]) -> dict[str, Any]:
                 promotion_count += 1
 
     unique_companies = {company.lower().strip() for company in company_names}
-    tenures = [row["tenure_years"] for row in rows]
 
     return {
         "total_experience_years": sum(tenures),

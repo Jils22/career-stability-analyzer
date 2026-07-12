@@ -32,6 +32,15 @@ def run_pipeline(batch_size: int | None = None, dry_run: bool = False) -> list[d
             scraped = scrape_candidate(conn, profile, dry_run=dry_run)
             if scraped is None:
                 continue
+            status = scraped.get("status")
+            if status == "skipped":
+                logging.info("Skipping %s (%s): already processed", full_name, candidate_id)
+                results.append({"id": candidate_id, "name": full_name, "category": "skipped", "avg_tenure_years": None, "explanation": "Already processed on a previous run."})
+                continue
+            if status in {"failed", "dry_run"}:
+                logging.info("Skipping %s (%s): %s", full_name, candidate_id, scraped.get("error") or "Dry run")
+                results.append({"id": candidate_id, "name": full_name, "category": "failed", "avg_tenure_years": None, "explanation": scraped.get("error") or "Dry run"})
+                continue
             raw_json = scraped.get("raw_json")
             standardized = standardize_profile(raw_json)
             if not standardized:
