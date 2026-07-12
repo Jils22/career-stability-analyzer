@@ -46,7 +46,8 @@ def scrape_candidate(conn, profile: dict[str, Any], dry_run: bool = False) -> di
     linkedin_url = profile.get("linkedin_url") or ""
     existing = get_saved_profile(conn, profile_id)
     if existing and existing["scrape_status"] == "success":
-        return {"raw_json": json.loads(existing["raw_json"] or "{}") if existing["raw_json"] else {}, "status": "skipped"}
+        raw_json = json.loads(existing["raw_json"] or "{}") if existing["raw_json"] else {}
+        return {"raw_json": raw_json, "status": "cached"}
 
     if dry_run:
         print(f"[dry-run] would scrape {full_name} -> {linkedin_url}")

@@ -9,7 +9,7 @@ import pandas as pd
 
 from src.classify import classify
 from src.config import CONFIG
-from src.db import get_connection, init_db, save_classification, save_experience_rows, save_features, save_raw_profile
+from src.db import get_connection, has_classification, init_db, save_classification, save_experience_rows, save_features, save_raw_profile
 from src.explain import generate_explanation
 from src.features import compute_features
 from src.scrape import scrape_candidate, load_profiles
@@ -29,14 +29,14 @@ def run_pipeline(batch_size: int | None = None, dry_run: bool = False) -> list[d
             candidate_id = profile["id"]
             full_name = profile.get("full_name") or "Unknown"
             logging.info("Processing %s (%s)", full_name, candidate_id)
+            if has_classification(conn, candidate_id):
+                logging.info("Skipping %s (%s): already classified", full_name, candidate_id)
+                results.append({"id": candidate_id, "name": full_name, "category": "skipped", "avg_tenure_years": None, "explanation": "Already classified on a previous run."})
+                continue
             scraped = scrape_candidate(conn, profile, dry_run=dry_run)
             if scraped is None:
                 continue
             status = scraped.get("status")
-            if status == "skipped":
-                logging.info("Skipping %s (%s): already processed", full_name, candidate_id)
-                results.append({"id": candidate_id, "name": full_name, "category": "skipped", "avg_tenure_years": None, "explanation": "Already processed on a previous run."})
-                continue
             if status in {"failed", "dry_run"}:
                 logging.info("Skipping %s (%s): %s", full_name, candidate_id, scraped.get("error") or "Dry run")
                 results.append({"id": candidate_id, "name": full_name, "category": "failed", "avg_tenure_years": None, "explanation": scraped.get("error") or "Dry run"})

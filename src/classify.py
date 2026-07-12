@@ -8,10 +8,10 @@ def classify(features: dict) -> str:
 
     if avg_tenure < CONFIG.IMMEDIATE_SWITCHER_MAX_AVG_TENURE and jobs_under_12mo >= 2:
         return "Immediate/Frequent Switcher"
-    if avg_tenure < CONFIG.IMMEDIATE_SWITCHER_MAX_AVG_TENURE and num_companies <= 1:
-        return "Moderate Switcher"
     if avg_tenure < CONFIG.IMMEDIATE_SWITCHER_MAX_AVG_TENURE and jobs_under_12mo >= 1:
         return "Insufficient History"
+    if avg_tenure < CONFIG.IMMEDIATE_SWITCHER_MAX_AVG_TENURE and num_companies <= 1:
+        return "Moderate Switcher"
     if avg_tenure < CONFIG.IMMEDIATE_SWITCHER_MAX_AVG_TENURE and num_companies <= 2:
         return "Insufficient History"
     if avg_tenure <= CONFIG.MODERATE_SWITCHER_MAX_AVG_TENURE:

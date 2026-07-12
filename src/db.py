@@ -129,6 +129,14 @@ def get_saved_profile(conn, profile_id: str):
     return conn.execute(text("SELECT * FROM raw_profiles WHERE id = :profile_id"), {"profile_id": profile_id}).mappings().first()
 
 
+def has_classification(conn, candidate_id: str) -> bool:
+    row = conn.execute(
+        text("SELECT 1 FROM classification_results WHERE candidate_id = :candidate_id"),
+        {"candidate_id": candidate_id},
+    ).first()
+    return row is not None
+
+
 def save_experience_rows(conn, candidate_id: str, rows: list[dict[str, Any]]) -> None:
     conn.execute(text("DELETE FROM experience WHERE candidate_id = :candidate_id"), {"candidate_id": candidate_id})
     for row in rows:

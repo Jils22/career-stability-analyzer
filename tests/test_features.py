@@ -49,10 +49,19 @@ def test_short_history_with_undated_role_is_not_treated_as_moderate_switcher():
     assert classify(features) == "Insufficient History"
 
 
-def test_single_short_job_is_not_treated_as_immediate_switcher():
-    features = {"avg_tenure_years": 0.8, "jobs_under_12mo": 1, "num_companies": 1}
+def test_kishan_shah_single_short_job_is_insufficient_history():
+    # Regression: real production features for Kishan Shah (Neon DB, live Apify run).
+    features = {
+        "total_experience_years": 0.5054794520547945,
+        "num_companies": 1,
+        "avg_tenure_years": 0.5054794520547945,
+        "median_tenure_years": 0.5054794520547945,
+        "shortest_tenure_years": 0.5054794520547945,
+        "jobs_under_12mo": 1,
+        "promotion_count": 0,
+    }
 
-    assert classify(features) == "Moderate Switcher"
+    assert classify(features) == "Insufficient History"
 
 
 def test_short_undated_history_is_flagged_as_insufficient_history():
